@@ -1,0 +1,7 @@
+export enum UserRole {
+  ADMIN = 'ADMIN',
+  CONSULTANT = 'CONSULTANT',
+  DOCTOR = 'DOCTOR',
+  PATIENT = 'PATIENT',
+  STAFF = 'STAFF'
+}

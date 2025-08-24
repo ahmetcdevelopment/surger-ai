@@ -1,0 +1,27 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@aesthetic-clinic-crm/shared/contracts": ["libs/shared/contracts/src/index.ts"],
+      "@aesthetic-clinic-crm/shared/dtos": ["libs/shared/dtos/src/index.ts"],
+      "@aesthetic-clinic-crm/shared/events": ["libs/shared/events/src/index.ts"],
+      "@aesthetic-clinic-crm/shared/graphql": ["libs/shared/graphql/src/index.ts"],
+      "@aesthetic-clinic-crm/shared/domain": ["libs/shared/domain/src/index.ts"],
+      "@aesthetic-clinic-crm/shared/infrastructure": ["libs/shared/infrastructure/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

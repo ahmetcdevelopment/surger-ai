@@ -1,0 +1,275 @@
+scalar Date
+scalar UUID
+
+# Enums
+enum UserRole {
+  ADMIN
+  CONSULTANT
+  DOCTOR
+  PATIENT
+  STAFF
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+  RESCHEDULED
+}
+
+enum TreatmentType {
+  HAIR_TRANSPLANT
+  BOTOX
+  DERMAL_FILLERS
+  LASER_HAIR_REMOVAL
+  SKIN_RESURFACING
+  CHEMICAL_PEEL
+  MICRONEEDLING
+  RHINOPLASTY
+  BREAST_AUGMENTATION
+  LIPOSUCTION
+  FACELIFT
+  BROW_LIFT
+  CONSULTATION
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  PUSH
+  IN_APP
+  WHATSAPP
+}
+
+# Types
+type User {
+  id: UUID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  role: UserRole!
+  clinicId: UUID
+  phone: String
+  isActive: Boolean!
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Clinic {
+  id: UUID!
+  name: String!
+  address: String!
+  phone: String!
+  email: String!
+  ownerId: UUID!
+  staff: [User!]!
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Appointment {
+  id: UUID!
+  patientId: UUID!
+  doctorId: UUID!
+  clinicId: UUID!
+  treatmentType: TreatmentType!
+  status: AppointmentStatus!
+  scheduledAt: Date!
+  duration: Int!
+  notes: String
+  createdAt: Date!
+  updatedAt: Date!
+  patient: User!
+  doctor: User!
+  clinic: Clinic!
+}
+
+type PatientJourney {
+  id: UUID!
+  patientId: UUID!
+  appointmentId: UUID!
+  treatmentType: TreatmentType!
+  currentStage: String!
+  stages: [JourneyStage!]!
+  progress: Float!
+  estimatedCompletion: Date
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type JourneyStage {
+  id: UUID!
+  journeyId: UUID!
+  name: String!
+  description: String!
+  status: String!
+  completedAt: Date
+  data: String
+  order: Int!
+}
+
+type AIAnalysis {
+  id: UUID!
+  journeyId: UUID!
+  patientId: UUID!
+  treatmentType: TreatmentType!
+  analysisType: String!
+  confidence: Float!
+  predictions: String!
+  recommendations: [String!]!
+  anomalies: [String!]
+  nextCheckupDate: Date
+  createdAt: Date!
+}
+
+type Invoice {
+  id: UUID!
+  patientId: UUID!
+  appointmentId: UUID!
+  amount: Float!
+  currency: String!
+  status: String!
+  dueDate: Date!
+  paidAt: Date
+  createdAt: Date!
+  updatedAt: Date!
+}
+
+type Notification {
+  id: UUID!
+  recipientId: UUID!
+  channel: NotificationChannel!
+  subject: String!
+  content: String!
+  status: String!
+  sentAt: Date
+  createdAt: Date!
+}
+
+# Input Types
+input RegisterUserInput {
+  email: String!
+  password: String!
+  firstName: String!
+  lastName: String!
+  role: UserRole!
+  clinicId: UUID
+  phone: String
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input CreateClinicInput {
+  name: String!
+  address: String!
+  phone: String!
+  email: String!
+}
+
+input ScheduleAppointmentInput {
+  patientId: UUID!
+  doctorId: UUID!
+  clinicId: UUID!
+  treatmentType: TreatmentType!
+  scheduledAt: Date!
+  duration: Int!
+  notes: String
+}
+
+input CreateInvoiceInput {
+  patientId: UUID!
+  appointmentId: UUID!
+  amount: Float!
+  currency: String!
+  dueDate: Date!
+}
+
+input SendNotificationInput {
+  recipientId: UUID!
+  channel: NotificationChannel!
+  subject: String!
+  content: String!
+}
+
+# Response Types
+type AuthResponse {
+  accessToken: String!
+  refreshToken: String!
+  user: User!
+}
+
+type PaginatedAppointments {
+  data: [Appointment!]!
+  total: Int!
+  page: Int!
+  limit: Int!
+  totalPages: Int!
+}
+
+# Queries
+type Query {
+  # Auth
+  me: User
+  
+  # Clinics
+  clinics: [Clinic!]!
+  clinic(id: UUID!): Clinic
+  
+  # Appointments
+  appointments(page: Int = 1, limit: Int = 10): PaginatedAppointments!
+  appointment(id: UUID!): Appointment
+  myAppointments: [Appointment!]!
+  
+  # Patient Journey
+  patientJourney(id: UUID!): PatientJourney
+  patientJourneys(patientId: UUID!): [PatientJourney!]!
+  
+  # AI Analysis
+  aiAnalysis(id: UUID!): AIAnalysis
+  patientAnalyses(patientId: UUID!): [AIAnalysis!]!
+  
+  # Billing
+  invoice(id: UUID!): Invoice
+  patientInvoices(patientId: UUID!): [Invoice!]!
+  
+  # Notifications
+  myNotifications: [Notification!]!
+}
+
+# Mutations
+type Mutation {
+  # Auth
+  register(input: RegisterUserInput!): AuthResponse!
+  login(input: LoginInput!): AuthResponse!
+  refreshToken(refreshToken: String!): AuthResponse!
+  
+  # Clinics
+  createClinic(input: CreateClinicInput!): Clinic!
+  assignStaff(clinicId: UUID!, staffId: UUID!, role: UserRole!): Clinic!
+  
+  # Appointments
+  scheduleAppointment(input: ScheduleAppointmentInput!): Appointment!
+  updateAppointmentStatus(id: UUID!, status: AppointmentStatus!): Appointment!
+  rescheduleAppointment(id: UUID!, newDateTime: Date!): Appointment!
+  
+  # Billing
+  createInvoice(input: CreateInvoiceInput!): Invoice!
+  processPayment(invoiceId: UUID!, paymentMethod: String!): Invoice!
+  
+  # Notifications
+  sendNotification(input: SendNotificationInput!): Notification!
+}
+
+# Subscriptions
+type Subscription {
+  appointmentUpdated(patientId: UUID): Appointment!
+  journeyUpdated(patientId: UUID): PatientJourney!
+  analysisCompleted(patientId: UUID): AIAnalysis!
+  notificationReceived(userId: UUID!): Notification!
+}
